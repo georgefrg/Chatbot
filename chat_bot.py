@@ -2,7 +2,6 @@ import os
 import logging
 from dataclasses import dataclass, field
 from typing import Literal, TypedDict
-
 from dotenv import load_dotenv
 from openai import (
     OpenAI,
@@ -12,7 +11,7 @@ from openai import (
     AuthenticationError,
     RateLimitError
 )
-
+    
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s",
