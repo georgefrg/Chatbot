@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Neon Bot is a focused AI chat assistant with persistent memory and streamed responses.">
+  <title>Neon Bot - AI chat assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#" aria-label="Neon Bot home">
+      <span class="brand-mark">N</span>
+      <span>NEON BOT</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="#features">Features</a>
+      <a href="#about">About</a>
+      <a class="nav-button" href="#demo">Try the demo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="demo">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> AI CHAT ASSISTANT</div>
+        <h1>Think clearly.<br><em>Ask anything.</em></h1>
+        <p class="hero-description">
+          A fast, focused assistant with streamed answers, persistent memory,
+          and context-aware summarization.
+        </p>
+        <div class="hero-actions">
+          <button class="primary-button" id="start-chat" type="button">
+            Start a conversation
+            <span aria-hidden="true">→</span>
+          </button>
+          <a class="text-button" href="#features">Explore features <span>↓</span></a>
+        </div>
+      </div>
+
+      <div class="chat-window" aria-label="Interactive model preview">
+        <div class="chat-topbar">
+          <div class="window-controls" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="model-status">
+            <span class="status-dot"></span>
+            <span id="model-name">openai/gpt-oss-20b</span>
+          </div>
+          <button class="icon-button" id="clear-chat" type="button" aria-label="Clear conversation">↻</button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages" aria-live="polite">
+          <div class="message assistant-message">
+            <div class="avatar">N</div>
+            <div class="message-body">
+              <strong>Neon</strong>
+              <p>Hello, I'm Neon. What would you like to explore today?</p>
+            </div>
+          </div>
+        </div>
+
+        <form class="chat-composer" id="chat-form">
+          <label class="sr-only" for="chat-input">Message Neon Bot</label>
+          <input id="chat-input" name="message" type="text" autocomplete="off" placeholder="Ask Neon anything..." maxlength="300">
+          <button type="submit" aria-label="Send message">↑</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Product highlights">
+      <article>
+        <strong>STREAM</strong>
+        <span>Live responses</span>
+      </article>
+      <article>
+        <strong>MEMORY</strong>
+        <span>Session persistence</span>
+      </article>
+      <article>
+        <strong>CONTEXT</strong>
+        <span>Rolling summaries</span>
+      </article>
+    </section>
+
+    <section class="features" id="features">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow"><span></span> HOW IT WORKS</div>
+          <h2>Built for longer<br><em>conversations.</em></h2>
+        </div>
+        <p>Neon keeps the useful parts of a conversation while automatically compressing older context.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card feature-card-large">
+          <span class="card-number">01</span>
+          <div class="feature-icon">≋</div>
+          <h3>Streamed answers</h3>
+          <p>Responses appear as they are generated, keeping every exchange fast and natural.</p>
+        </article>
+        <article class="feature-card">
+          <span class="card-number">02</span>
+          <div class="feature-icon">▣</div>
+          <h3>Persistent memory</h3>
+          <p>Conversation history is validated and restored across application sessions.</p>
+        </article>
+        <article class="feature-card">
+          <span class="card-number">03</span>
+          <div class="feature-icon">⌁</div>
+          <h3>Smart summarization</h3>
+          <p>Older turns are compacted when context usage reaches a configured threshold.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="about-orb" aria-hidden="true">
+        <div class="orb-ring ring-one"></div>
+        <div class="orb-ring ring-two"></div>
+        <div class="orb-core">N</div>
+      </div>
+      <div class="about-copy">
+        <div class="eyebrow"><span></span> ABOUT THE MODEL</div>
+        <h2>A simple interface for<br><em>serious conversations.</em></h2>
+        <p>
+          Neon Bot uses Groq's OpenAI-compatible API and is designed to stay
+          readable, inspectable, and easy to extend.
+        </p>
+        <a class="secondary-button" href="https://github.com/georgefrg/Chatbot" target="_blank" rel="noreferrer">
+          View source <span>↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#">
+      <span class="brand-mark">N</span>
+      <span>NEON BOT</span>
+    </a>
+    <p>Open source AI chat assistant</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

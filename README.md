@@ -1,157 +1,163 @@
 # Neon Bot
 
-Neon Bot is a command-line conversational chatbot built with Python. It connects to the Groq API through the OpenAI Python SDK and supports streamed responses, conversation history, rolling conversation summaries, API-usage tracking, and logging.
+Neon Bot is a command-line chatbot for Groq's OpenAI-compatible API. It streams
+responses, validates configuration and persisted state with Pydantic, summarizes
+conversation context at token thresholds, and tracks API usage.
 
 ## Features
 
-- **Streaming responses:** Prints the assistant's response as it is generated.
-- **Conversation history:** Sends recent user and assistant messages as context for each request.
-- **Conversation summarization:** Every configured number of completed turns, summarizes older exchanges and retains the most recent complete turns.
-- **Cumulative summary:** Includes the previous summary when generating an updated one, so important context can carry across summarization cycles.
-- **Token-usage tracking:** Records prompt and completion tokens returned by the API, including summarization requests when usage data is provided.
-- **Configuration through environment variables:** Keeps API credentials and model settings outside the Python source code.
-- **Error handling and logging:** Handles common API errors and records application events.
+- Streamed assistant responses.
+- Rolling summaries of older complete user-assistant turns.
+- Summarization triggered by provider-reported prompt usage or a character-based
+  estimate when usage is unavailable.
+- Persistent summaries, message history, usage totals, and completed-turn count.
+- Atomic JSON persistence with Pydantic validation on restore.
+- Separate API client, memory, usage, configuration, and CLI modules.
+- Common API error handling and logging.
+- Optional estimated API cost reporting.
 
 ## Requirements
 
-- Python **3.10 or newer**
+- Python 3.10 or newer
 - A Groq API key
 
-Python dependencies are listed in [`requirements.txt`](requirements.txt):
+Dependencies:
 
 - `openai`
 - `python-dotenv`
+- `pydantic`
+- `pytest`
 
 ## Installation
 
-1. Clone the repository and move into the project directory:
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
-   ```bash
-   git clone <your-repository-url>
-   cd <your-repository-directory>
-   ```
+Create `.env` in the project root:
 
-2. (Recommended) Create and activate a virtual environment.
+```env
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+GROQ_BASE_URL=https://api.groq.com/openai/v1
 
-   **Windows PowerShell:**
+SUMMARIZE_THRESHOLD_TOKENS=4000
+KEEP_RECENT_TURNS=2
+MEMORY_FILE=neon_bot_history.json
 
-   ```powershell
-   py -3.10 -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
+INPUT_COST_PER_MILLION=1.12
+OUTPUT_COST_PER_MILLION=1.12
+```
 
-   **macOS / Linux:**
-
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. Install the dependencies:
-
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
-
-4. Create a file named `.env` in the project root and add your Groq API key and configuration:
-
-   ```env
-   GROQ_API_KEY=your_groq_api_key
-
-   GROQ_MODEL=qwen/qwen3.8-27b
-   GROQ_BASE_URL=https://api.groq.com/openai/v1
-
-   SUMMARIZE_EVERY_N_TURNS=5
-   KEEP_RECENT_TURNS=2
-
-   INPUT_COST_PER_MILLION=
-   OUTPUT_COST_PER_MILLION=
-   ```
-
-   Replace `your_groq_api_key` with your own key. The model value above is the project's default; change `GROQ_MODEL` to a model currently available to your Groq account when needed.
-
-   The cost variables are optional. Leave them empty to disable cost estimation, or set them to the model's current input and output price per one million tokens, respectively.
+The model identifier is account/provider dependent. Change `GROQ_MODEL` if the
+default is unavailable.
 
 ## Run
 
-Run the chatbot from the project directory:
-
-```bash
+```powershell
 python chat_bot.py
 ```
 
-Enter a message at the prompt to chat. Enter `q` to end the session and display the usage report. You can also use `Ctrl+C` to interrupt the session.
+Enter text to chat. Enter `q` or press `Ctrl+C` to stop and print the report.
+
+## Landing page
+
+Open the model showcase and real chat backend in a local browser:
+
+```powershell
+python app.py
+```
+
+Then visit `http://localhost:8080`. The showcase sends messages to the real
+Groq-backed chatbot through `/api/chat`. Run `python chat_bot.py` to use the
+same chatbot in the terminal.
 
 ## Configuration
 
-| Variable | Required | Default | Description |
-|---|---:|---|---|
-| `GROQ_API_KEY` | Yes | — | API key used to authenticate with Groq. |
-| `GROQ_MODEL` | No | `qwen/qwen3.8-27b` | Model identifier sent with chat-completion requests. |
-| `GROQ_BASE_URL` | No | `https://api.groq.com/openai/v1` | Groq's OpenAI-compatible API endpoint. |
-| `SUMMARIZE_EVERY_N_TURNS` | No | `5` | Number of completed user-assistant turns between summarization checks. |
-| `KEEP_RECENT_TURNS` | No | `2` | Number of latest complete turns retained in the message history after successful summarization. |
-| `INPUT_COST_PER_MILLION` | No | Unset | Input-token price per one million tokens, used only for the estimated cost report. |
-| `OUTPUT_COST_PER_MILLION` | No | Unset | Output-token price per one million tokens, used only for the estimated cost report. |
+| Variable                     | Required | Default                          | Description                                                 |
+| ---------------------------- | -------: | -------------------------------- | ----------------------------------------------------------- |
+| `GROQ_API_KEY`               |      Yes | —                                | Groq API key.                                               |
+| `GROQ_MODEL`                 |       No | `openai/gpt-oss-20b`             | Chat-completion model identifier.                           |
+| `GROQ_BASE_URL`              |       No | `https://api.groq.com/openai/v1` | OpenAI-compatible API base URL.                             |
+| `SUMMARIZE_THRESHOLD_TOKENS` |       No | `4000`                           | Prompt/context token threshold that triggers summarization. |
+| `KEEP_RECENT_TURNS`          |       No | `2`                              | Complete turns kept after successful summarization.         |
+| `MEMORY_FILE`                |       No | `neon_bot_history.json`          | Persistent state file.                                      |
+| `INPUT_COST_PER_MILLION`     |       No | Unset                            | Input-token price per million tokens.                       |
+| `OUTPUT_COST_PER_MILLION`    |       No | Unset                            | Output-token price per million tokens.                      |
 
-The summarization settings must be positive integers. Cost values, when provided, must be non-negative numbers.
+Configuration values are Pydantic-validated. Threshold and turn settings must be
+positive integers; cost values must be non-negative numbers.
 
-## How conversation memory works
+## Conversation memory
 
-Neon Bot maintains two separate pieces of conversation context:
+The project stores two context forms:
 
-1. **Recent message history** — complete user-assistant exchanges that are sent directly to the model.
-2. **Conversation summary** — a concise summary of older exchanges, included in the system context for later requests.
+1. Recent complete user-assistant turns in memory.
+2. A cumulative summary of older turns.
 
-When the completed-turn count reaches the configured summarization interval, the chatbot groups its stored messages into user-assistant pairs. It sends the older pairs to the model to produce an updated summary and keeps the configured number of recent pairs.
+After a successful turn, Neon Bot uses provider-reported prompt tokens as the
+context size. If the provider omits usage, it uses a character-based estimate.
+When the value reaches `SUMMARIZE_THRESHOLD_TOKENS`, older turns are summarized
+and only `KEEP_RECENT_TURNS` remain in raw history.
 
-The existing summary is included when creating the next summary, allowing information from earlier summarization cycles to be carried forward. The stored history is replaced only after a non-empty summary is successfully returned. If summarization fails, the existing message history is preserved.
+Summarization is persisted only after a non-empty summary is returned. A failed
+request or empty response leaves the original history intact.
 
-This is **in-memory session memory**, not persistent storage. Conversation history and summaries are lost when the program exits.
+## Persistence
 
-## Token usage and cost estimate
+The JSON memory file contains the summary, complete message pairs, usage totals,
+turn count, and context estimates. It is loaded on startup and updated after
+turns and successful summaries. Corrupt or schema-invalid files are logged and
+ignored rather than crashing the application.
 
-The chatbot requests usage information in the final streaming chunk and adds returned prompt and completion token counts to its session totals. Usage from summarization requests is also recorded when the provider returns it.
+Do not share or commit this file if conversations may contain sensitive data.
 
-Some providers or failed requests may not return usage information, so the report can be incomplete. The cost estimate is displayed only when both cost variables are configured. Verify current model pricing with the provider before relying on the estimate.
+## Token usage
+
+Prompt, completion, and total usage are accumulated when returned by the API.
+This includes summarization requests. Providers may omit usage, especially when
+they do not support usage in streaming responses. Cost estimation is shown only
+when both price variables are configured.
+
+## Tests
+
+```powershell
+python -m pytest
+```
+
+Tests cover Pydantic validation, message grouping, persistence, token thresholds,
+usage reporting, and summarization behavior.
 
 ## Project structure
 
-A minimal project layout is:
-
 ```text
+chat_bot.py          CLI entry point
 neon_bot/
-├── chat_bot.py
-├── requirements.txt
-├── README.md
-├── .env
-└── .gitignore
+  api_client.py      OpenAI-compatible API calls
+  chatbot.py         Application orchestration
+  config.py          Environment loading and Pydantic validation
+  memory.py          Conversation grouping and JSON persistence
+  models.py          Pydantic data models
+  usage.py           Session usage aggregation
+tests/
+.env
+requirements.txt
+README.md
 ```
 
 ## Security
 
-Do not commit `.env` or publish your API key. Add the following entries to `.gitignore`:
+Never commit `.env`, `neon_bot_history.json`, or API keys. A recommended
+`.gitignore` contains:
 
 ```gitignore
 .env
+neon_bot_history.json
 .venv/
 venv/
 __pycache__/
+.pytest_cache/
 *.py[cod]
 ```
-
-If an API key is accidentally committed or exposed, revoke it through the provider and create a replacement. Removing it from the latest commit alone does not make an exposed key safe.
-
-## Current limitations
-
-- Memory is not saved between application runs.
-- Summarization is triggered by completed-turn count, not by actual context-window usage.
-- Token tracking depends on usage data returned by the API provider.
-- The default model identifier may need to be changed if the model is unavailable to your account.
-
-## Possible next improvements
-
-- Trigger summarization using token thresholds rather than a fixed turn interval.
-- Persist summaries and conversation history between sessions.
-- Add automated tests for message grouping, summarization, and error handling.
-- Separate the API client, conversation memory, and usage reporting into dedicated modules as the project grows.
