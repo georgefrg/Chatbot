@@ -161,3 +161,8 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 ```
+
+## Version history
+
+See [CHANGELOG.md](CHANGELOG.md) for a summary of changes, fixes, and additions
+in every release.
